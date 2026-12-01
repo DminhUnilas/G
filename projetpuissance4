@@ -82,4 +82,15 @@ int player_turn(char board[LIGNES][COLONNES], char player_n)
                 /* Ignorer le reste de la ligne. */
             }
             puts("Saisie trop longue.");
-            conti
+            continue;
+        }
+        while (isspace((unsigned char)*fin)) {
+            fin++;
+        }
+        if (*fin != '\0' || choix < 1 || choix > COLONNES) {
+            printf("Entrez un entier de 1 à %d.\n", COLONNES);
+            continue;
+        }
+        /* Les colonnes affichées vont de 1 à 7, les indices de 0 à 6. */
+        int colonne = (int)choix - 1;
+        /* Partir du bas : le jeton tombe dans la première case vide. */
