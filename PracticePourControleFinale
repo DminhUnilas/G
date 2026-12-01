@@ -1,0 +1,131 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct
+{
+    char nom[20];
+    int num;
+    char race[20];
+    int age;
+    char sexe[20];
+    char sortenourri[20];
+    int quantnourri;
+} Animal;
+
+Animal AjouterUnanimal()
+{
+    Animal An = {0};
+
+    printf("Ajouter un nom: ");
+    scanf(" %19[^\n]", An.nom);
+    printf("Ajouter un numero: ");
+    scanf(" %d", &An.num);
+    printf("Ajouter la race: ");
+    scanf(" %19[^\n]", An.race);
+    printf("Ajouter l'age: ");
+    scanf(" %d", &An.age);
+    printf("Ajouter le sexe: ");
+    scanf(" %19[^\n]", An.sexe);
+    printf("Ajouter le type de nourriture: ");
+    scanf(" %19[^\n]", An.sortenourri);
+    printf("Ajouter la quantite de nourriture: ");
+    scanf(" %d", &An.quantnourri);
+
+    return An;
+}
+
+void afficherAnimal(Animal An)
+{
+    printf("Nom : %s | Numero : %d | Race : %s | Age : %d | Sexe : %s | TypeNourri : %s | QuantNourri : %d\n",
+           An.nom, An.num, An.race, An.age, An.sexe, An.sortenourri, An.quantnourri);
+}
+
+void afficherTouslesAnimal(Animal tab[], int nb)
+{
+    if (nb == 0)
+    {
+        printf("Aucun Animal inscrit\n");
+        return;
+    }
+    for (int i = 0; i < nb; i++)
+        afficherAnimal(tab[i]);
+}
+
+void RechercherParRace(Animal tab[], int nb)
+{
+    char RaceCherchee[20];
+    int trouve = 0;
+
+    printf("Entrer la race a rechercher: ");
+    scanf(" %19[^\n]", RaceCherchee);
+
+    for (int i = 0; i < nb; i++)
+    {
+        if (strcmp(tab[i].race, RaceCherchee) == 0)
+        {
+
+                printf("Animaux de la race %s :\n", RaceCherchee);
+            afficherAnimal(tab[i]);
+            trouve = 1;
+        }
+    }
+    if (!trouve)
+        printf("Aucun animal de la race %s dans le parc\n", RaceCherchee);
+}
+
+void afficherNombreAnimaux(int nb)
+{
+    printf("Nombre d'animaux presents dans le parc : %d\n", nb);
+}
+
+int nourritureNecessaire(Animal tab[], int nb)
+{
+    int somme = 0;
+    for (int i = 0; i < nb; i++)
+        somme += tab[i].quantnourri;
+    return somme;
+}
+
+void AfficherAnimalPlusJeune(Animal tab[], int nb)
+{
+    if (nb == 0)
+    {
+        printf("Aucun animal inscrit\n");
+        return;
+    }
+    int PlusJeune = 0;
+    for (int i = 1; i < nb; i++)
+    {
+        if (tab[i].age < tab[PlusJeune].age)
+            PlusJeune = i;
+    }
+    printf("L'animal le plus jeune : ");
+    afficherAnimal(tab[PlusJeune]);
+}
+
+int main()
+{
+    Animal tab[10];
+    int nb = 0;
+    int n;
+
+    printf("Combien d'animaux (max 10) ? ");
+    scanf("%d", &n);
+    if (n > 10) n = 10;
+
+    for (int i = 0; i < n; i++)
+    {
+        printf("--- Animal %d ---\n", i + 1);
+        tab[nb] = AjouterUnanimal();
+        nb++;
+    }
+
+    afficherTouslesAnimal(tab, nb);
+    RechercherParRace(tab, nb);
+    afficherNombreAnimaux(nb);
+    printf("La quantite de nourriture au quotidien : %d\n", nourritureNecessaire(tab, nb));
+    AfficherAnimalPlusJeune(tab, nb);
+
+    return 0;
+}
