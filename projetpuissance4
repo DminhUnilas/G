@@ -1,136 +1,165 @@
 #include <stdio.h>
 #include <stdlib.h>
- 
-void initalise_board (char board[6][7]);
-void print_board (char board[6][7]);
-void player_turn (char board[6][7], char player_n, int end_game);
-int win_check (char board[6][7], char player_n);
- 
+
+#define ROWS 6
+#define COLS 7
+#define EMPTY ' '
+
+void initialise_board(char board[ROWS][COLS]);
+void print_board(char board[ROWS][COLS]);
+void player_turn(char board[ROWS][COLS], char player_n, int *end_game);
+int win_check(char board[ROWS][COLS], char player_n);
+
 int main()
 {
-    char board[6][7];
-    char player_1='a', player_2='b';
-    int turn_count=0, end_game=0;
- 
-    initalise_board(board);
- 
-    while(end_game==0)
+    char board[ROWS][COLS];
+    char player_1 = 'X', player_2 = 'O';
+    int turn_count = 0, end_game = 0;
+
+    initialise_board(board);
+    print_board(board);
+
+    while (end_game == 0)
     {
-        if(turn_count%2==0)
-        {
-            player_turn(board, player_1, end_game);
-        }
+        if (turn_count % 2 == 0)
+            player_turn(board, player_1, &end_game);
         else
-        {
-            player_turn(board, player_2, end_game);
-        }
+            player_turn(board, player_2, &end_game);
+
         turn_count++;
-        printf("end_game = %d\n", end_game);
+
+        if (end_game == 0 && turn_count == ROWS * COLS)
+        {
+            printf("\Tableau Pein. Match Null\n");
+            end_game = 1;
+        }
     }
- 
+
     return 0;
 }
- 
-void initalise_board (char board[6][7])
+
+void initialise_board(char board[ROWS][COLS])
 {
-    int i,j;
- 
-    for(j=5; j>=0; j--)//Counting backwards so the board is printed 'upside down'
-    {
-        for(i=0; i<7; i++)
-        {
-            board[j][i]=NULL;
-        }
-    }
+    int i, j;
+
+    for (j = 0; j < ROWS; j++)
+        for (i = 0; i < COLS; i++)
+            board[j][i] = EMPTY;
 }
- 
-void print_board (char board[6][7])
+
+void print_board(char board[ROWS][COLS])
 {
-    int i,j;
- 
-    for(j=5; j>=0; j--)//Counting backwards so the board is printed 'upside down'
+    int i, j;
+
+    printf("\n");
+    for (i = 0; i < COLS; i++)
+        printf("  %d ", i + 1);          // Nombre de column
+    printf("\n");
+
+    for (j = ROWS - 1; j >= 0; j--)      // Afficher de haut en bas
     {
-        printf("\n");//Next line of the board
-        for(i=0; i<7; i++)
-        {
-            printf("%c", board[j][i]);
-        }
+        for (i = 0; i < COLS; i++)
+            printf("+---");
+        printf("+\n");
+
+        for (i = 0; i < COLS; i++)
+            printf("| %c ", board[j][i]);
+        printf("|\n");
     }
+
+    for (i = 0; i < COLS; i++)
+        printf("+---");
+    printf("+\n");
 }
- 
-void player_turn (char board[6][7], char player_n, int end_game)
+
+void player_turn(char board[ROWS][COLS], char player_n, int *end_game)
 {
-    int i, j, column, turn=0;
- 
-    while(turn==0)
+    int j, column;
+    int turn = 0;
+
+    while (turn == 0)
     {
-        printf("\nPick a column (1-7)\n");
-        scanf("%d", &column);
-        while(column<1||column>7)//Checking the column entered actually exists
+        printf("\nJoueur %c - Choisir de column (1-%d): ", player_n, COLS);
+
+        if (scanf("%d", &column) != 1)   // Valeur saisie n'est pas un entier
         {
-            printf("Not a valid entry.\n");
-            scanf("%d", &column);
+            while (getchar() != '\n');   // Reinitialiser le compteur
+            printf("Invalide.\n");
+            continue;
         }
-        column--;//Converting the column co-ordinates to array co-ords, which start at 0 not 1.
-        if(board[5][column]!=NULL)//Checking to see if that column is full
+
+        if (column < 1 || column > COLS) // Vérifier que la colonne existe
         {
-            printf("That column is full. Please choose another.\n");
-            turn=0;
-            break;
+            printf("Invalide.\n");
+            continue;
         }
- 
-        for(j=0; j<6; j++)//Looking up the height of the column for the first empty slot
+
+        column--;   // Convertir en indice de tableau (qui commence à 0)
+
+        if (board[ROWS - 1][column] != EMPTY)  // Vérifier si la colonne est pleine
         {
-            if(board[j][column]==NULL)//If it is empty then the player can put a counter there
+            printf("Ce Column est deja rempli. Faut choisir un autre.\n");
+            continue;
+        }
+
+        for (j = 0; j < ROWS; j++)       // Chercher la première case vide en partant du bas
+        {
+            if (board[j][column] == EMPTY)
             {
-                board[j][column]=player_n;
-                turn=1;//This means the turn is over and the other players turn begins
+                board[j][column] = player_n;
+                turn = 1;   // Le tour est terminé
                 print_board(board);
-                if(win_check(board, player_n)==1)//Checking if the win condition as been fulfilled
+
+                if (win_check(board, player_n) == 1)  // Verifier si la condition de victoire est remplie
                 {
-                    printf("\n\nPlayer %c wins!\n", player_n);
-                    end_game=1;
+                    printf("\nJoueur %c gagne!\n", player_n);
+                    *end_game = 1;
                 }
                 break;
             }
         }
     }
 }
- 
-int win_check (char board[6][7], char player_n)
+
+int win_check(char board[ROWS][COLS], char player_n)
 {
-    int i,j,temp_i, temp_j, is_four,direction, directions[8][2]=
+    int i, j, temp_i, temp_j, is_four, direction;
+    int directions[8][2] =
     {
-        {  -1,  0}, //North
-        {  -1,  1}, //North-East
-        {   0,  1}, //East
-        {   1,  1}, //South-East
-        {   1,  0}, //South
-        {   1, -1}, //South-West
-        {   0, -1}, //West
-        {  -1, -1}, //North-West
+        { -1,  0}, // North
+        { -1,  1}, // North-East
+        {  0,  1}, // East
+        {  1,  1}, // South-East
+        {  1,  0}, // South
+        {  1, -1}, // South-West
+        {  0, -1}, // West
+        { -1, -1}, // North-West
     };
- 
-    for(j=0; j<6; j++)
+
+    for (j = 0; j < ROWS; j++) // Parcourir toute la grille avec deux boucles imbriquées
     {
-        for(i=0; i<7; i++)//2 nested 4 loops to scroll through the board
+        for (i = 0; i < COLS; i++)
         {
-            if(board[j][i]==player_n)//First match for finding 4 in a row
+            if (board[j][i] == player_n)
             {
-                for(direction=0; direction<8; direction++)//Scroll through the directions around the first hit
+                for (direction = 0; direction < 8; direction++)       // Parcourir les directions autour de ce pion
                 {
-                    temp_i=i;//New co-ordinate variables, so can keep track of where the 4 in a row was found
-                    temp_j=j;
- 
-                    for(is_four=1; is_four<4; is_four++)//looking along the length of the 4 in a row
+                    temp_i = i;
+                    temp_j = j;
+
+                    for (is_four = 1; is_four < 4; is_four++)  // Regarder sur la longueur de 4 pions alignés
                     {
-                        temp_i+=directions[direction][1];
-                        temp_j+=directions[direction][0];
-                        if(board[temp_j][temp_i]!=player_n||temp_i<0||temp_i>6||temp_j<0||temp_j>5)
+                        temp_i += directions[direction][1];
+                        temp_j += directions[direction][0];
+
+
+                        if (temp_i < 0 || temp_i >= COLS ||      // Vérifier les limites AVANT de lire le tableau
+                            temp_j < 0 || temp_j >= ROWS ||
+                            board[temp_j][temp_i] != player_n)
                         {
                             break;
                         }
-                        else if(is_four==3)//Have 4 in a row
+                        else if (is_four == 3)    // 4 pions alignés
                         {
                             return 1;
                         }
